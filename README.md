@@ -6,8 +6,8 @@
 
 [![cunho's demo issuer beside two screens of FOAAP Wallet: the credentials it holds, and what was added and shared](docs/images/cunho-demo.png)](https://demo.foaap.app)
 
-Since 24 December 2026 every EU Member State must offer its citizens a European Digital Identity Wallet, and every
-organisation that puts credentials into those wallets must speak the same protocols, prove which wallet it is talking
+Since 24 December 2026 every EU Member State has had to offer its citizens a European Digital Identity Wallet, and
+every organisation that puts credentials into those wallets must speak the same protocols, prove which wallet it is talking
 to, and keep each credential revocable for as long as it lives (Regulation (EU) 2024/1183 and its implementing acts).
 
 In practice the wallets do not yet speak the same language. Each one reads the specifications its own way, and an
