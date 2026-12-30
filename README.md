@@ -23,6 +23,7 @@ specification or standard it comes from, and to the test that proves it.
 | | |
 |---|---|
 | **Wallets** | Lissi and Paradym store cunho's credentials in their released apps. The EU reference OpenID4VCI library receives both the PID and the course certificate, in both formats. For each wallet we tested, we know where it departs from the specifications and how cunho meets it. |
+| **FOAAP Wallet** | Our own wallet for iPhone, built by the same team. The keys that prove a credential is yours are made inside the iPhone's security chip and never leave it; the credentials stay on the phone, encrypted. It runs on a real iPhone today and is on its way to the App Store. Its code is not in this repository. |
 | **Conformance** | All five OpenID Foundation conformance plans pass as expected: HAIP issuer and wallet, pre-authorized, and their mdoc variants. |
 | **Tests** | 4,412 tests, written rule by rule, that run on every change. Then every refusal in the engine is removed or altered in turn, and the tests must catch each one. |
 | **Rules** | 416 requirements from EU law, the Architecture and Reference Framework, HAIP, OpenID4VCI and the IETF drafts, each with its source, its strength, the component that enforces it, and its test (`binder/`). |
