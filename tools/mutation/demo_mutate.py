@@ -3,8 +3,9 @@
 The engine's run (mutate.py) covers src/cunho; the demo service is a front end beside it, with guards of its own:
 same-origin forms and JSON, rate limits, the session table's bounds, the visitor's scope, the console's password
 and tokens, the steps the page shows. Each mutant in DEMO_PATCHES is a hand-written change to one of them, applied
-to a scratch copy of the checkout (the checkout itself is never changed); it is KILLED when `pytest tests/demo -x`
-fails there. A patch whose old text does not occur exactly once stops the run: it has to follow the code.
+to a scratch copy of the checkout (the checkout itself is never changed); it is KILLED when the service's tests fail
+there, which pass on a copy without it. A patch whose old text does not occur exactly once stops the run: it has to
+follow the code.
 
 Usage: python tools/mutation/demo_mutate.py [--jobs 3] [--only TEXT] [--list]
 """
@@ -26,6 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from demo_patches import DEMO_PATCHES  # noqa: E402
 
 COPY = ("src", "probe", "tests", "demo", "pyproject.toml")
+# The demo service's own tests. The verifier's, in the same folder, run nothing of src/cunho_demo, and need files the
+# copy has not: with them every mutant looked killed, by an error that had nothing to do with it.
+SUITE = [sys.executable, "-m", "pytest", "tests/demo", "--ignore-glob=tests/demo/test_verifier*", "-q"]
+SUITE += ["-p", "no:cacheprovider"]
 
 
 def check(patches: list[tuple[str, str, str, str]]) -> None:
@@ -35,21 +40,24 @@ def check(patches: list[tuple[str, str, str, str]]) -> None:
             raise SystemExit(f"{label}: its old text occurs {count} times in {file}; update the patch with the code")
 
 
+def copy(root: Path) -> None:
+    for name in COPY:
+        source = ROOT / name
+        if source.is_dir():
+            shutil.copytree(source, root / name, ignore=shutil.ignore_patterns("__pycache__", "_work", "_suite"))
+        else:
+            shutil.copy(source, root / name)
+
+
 def run(label: str, file: str, old: str, new: str, timeout: int) -> tuple[str, bool, float, str]:
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="cunho-demo-mutation-") as scratch:
         root = Path(scratch)
-        for name in COPY:
-            source = ROOT / name
-            if source.is_dir():
-                shutil.copytree(source, root / name, ignore=shutil.ignore_patterns("__pycache__", "_work", "_suite"))
-            else:
-                shutil.copy(source, root / name)
+        copy(root)
         target = root / "src" / "cunho_demo" / file
         target.write_text(target.read_text().replace(old, new, 1))
-        command = [sys.executable, "-m", "pytest", "tests/demo", "-x", "-q", "-p", "no:cacheprovider", "-rfE"]
         try:
-            result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=timeout)
+            result = subprocess.run([*SUITE, "-x", "-rfE"], cwd=root, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             return label, True, time.monotonic() - started, "timeout"
     first = next((line for line in result.stdout.splitlines() if line.startswith(("FAILED", "ERROR"))), "")
@@ -69,14 +77,11 @@ def main() -> int:
             print(f"{file}: {label}")
         print(f"{len(chosen)} mutants")
         return 0
-    clean = subprocess.run(
-        [sys.executable, "-m", "pytest", "tests/demo", "-q", "-p", "no:cacheprovider"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
+    with tempfile.TemporaryDirectory(prefix="cunho-demo-mutation-") as scratch:
+        copy(Path(scratch))  # the clean run is on a copy too: what fails there without a mutant kills none
+        clean = subprocess.run(SUITE, cwd=scratch, capture_output=True, text=True)
     if clean.returncode != 0:
-        raise SystemExit("tests/demo fails before any mutation:\n" + clean.stdout[-2000:])
+        raise SystemExit("the demo service's tests fail before any mutation:\n" + clean.stdout[-2000:])
     survivors = []
     with ThreadPoolExecutor(args.jobs) as pool:
         for label, killed, seconds, first in pool.map(lambda p: run(p[0], p[1], p[2], p[3], 300), chosen):
