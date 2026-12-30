@@ -20,6 +20,17 @@ EQUIVALENT: dict[str, str] = {
         "operator_scopes is keyed by operator names, which are strings, so a None operator finds no scope and is "
         "not bound either way"
     ),
+    # The PID's country and transaction code
+    "service.py:_country_of: drop: not isinstance(named[0].value, str) in len(named) != 1 or not "
+    "isinstance(named[0].value, str)": (
+        "cryptography gives an attribute's value as bytes only for x500UniqueIdentifier; a countryName that is no "
+        "text fails when the subject is read, a line earlier. The check is there for the type checker"
+    ),
+    "service.py:Issuer.create_offer: drop: length is not None in offered and length is not None and "
+    "self.settings.production": (
+        "a PID offer without a length was refused in production by the block right before, so here the length is "
+        "never None when the other two conditions hold"
+    ),
     # M4 piece A
     "cose.py:verify1: flip: set(protected) <= KNOWN_HEADERS [0]": (
         "the protected labels equal KNOWN_HEADERS only when they include crit, which the same condition refuses "

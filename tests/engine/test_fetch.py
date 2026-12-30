@@ -549,7 +549,7 @@ def test_a_delivery_carries_its_own_headers_and_any_2xx_is_delivered(server: int
     assert (method, path, body) == ("POST", "/hook/204", b"start rule - deployment time")
     assert headers["Authorization"] == "Bearer secret-of-the-hook" and headers["Content-Type"] == "text/plain"
     assert headers["Host"] == f"hooks.example:{server}"
-    for status in (302, 400, 500):
+    for status in (300, 302, 400, 500):  # 300 is the first that is no 2xx
         with pytest.raises(FetchError, match="did not accept the delivery"):
             f.deliver(f"http://hooks.example:{server}/hook/{status}", b"x", content_type="text/plain", budget=2.0)
     f.deliver(f"http://hooks.example:{server}/hook/200", b"x", content_type="text/plain", budget=2.0)  # not remembered

@@ -32,6 +32,8 @@ from .helpers import (
     refused_by,
 )
 from .test_authorize import login_state_of, report
+from .test_mdoc import IBAN, IBAN_SUBJECT
+from .test_mdoc_pid import PID_MDOC
 
 OTHER = {**{k: v for k, v in PID_SUBJECT.items() if k != "issuing_jurisdiction"}, "issuing_country": "EE"}
 
@@ -99,7 +101,7 @@ def test_an_attestation_that_is_no_pid_is_not_held_to_the_country(issuer: Issuer
     issuer._own_country({**other, "doctype": "org.example.other"}, {"issuing_country": "EE"})
 
 
-def _production(pki: Pki, folder: Path, clock: Clock) -> Issuer:
+def _production(pki: Pki, folder: Path, clock: Clock, **overrides: Any) -> Issuer:
     anchors = pki.root / "issuer-root.pem"
     signers = Signers(
         FileSigner.from_files(pki.root / "signing.key", pki.root / "signing.pem", anchors),
@@ -109,7 +111,7 @@ def _production(pki: Pki, folder: Path, clock: Clock) -> Issuer:
     )
     (folder / "m.key").write_bytes(b"k" * 32)
     (folder / "m.key").chmod(0o600)
-    return Issuer(Settings(**production_kwargs(pki, folder)), signers=signers, clock=clock)
+    return Issuer(Settings(**production_kwargs(pki, folder, **overrides)), signers=signers, clock=clock)
 
 
 @pytest.mark.covers("ISS.SUBJECT.ENTITLEMENT")
@@ -136,6 +138,14 @@ def test_production_offers_no_pid_by_pre_authorized_code_without_a_transaction_c
             "no more than 1 chance in 100,000 of guessing it: with 5 attempts (tx_code_max_attempts), a tx_code_length "
             "of at least 6",
         )
+
+
+def test_production_asks_a_transaction_code_of_a_pid_only(pki: Pki, tmp_path: Path, clock: Clock) -> None:
+    """Whether an offer of anything else takes a transaction code, and how long a one, stays the operator's choice."""
+    issuer = _production(pki, tmp_path, clock, published_configurations=(PID_CONFIG, PID_MDOC, IBAN))
+    body = {"credential_configuration_ids": [IBAN], "subject": IBAN_SUBJECT}
+    assert issuer.create_offer(body, "admin")["tx_code"] is None
+    assert len(issuer.create_offer({**body, "tx_code_length": 4}, "admin")["tx_code"]) == 4
 
 
 def test_the_digits_a_pid_s_code_needs_follow_the_attempts_an_offer_gives() -> None:
