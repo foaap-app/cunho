@@ -111,7 +111,7 @@ def test_two_authorization_headers_are_refused_before_anything_is_counted(runnin
     the key alone is held at its own bound; the node answers others meanwhile."""
     two = [[("Authorization", f"Bearer {KEY}"), ("Authorization", f"Bearer {secrets.token_hex(8)}")]] * 300
     held = running.hold(f"api.{DOMAIN}", "/v1/parties/cantina/suspend", two)
-    still, lines = answered(held)
+    still, lines = answered(held, most=0)
     assert still == 0 and codes(lines) == {"400": 300}, codes(lines)
     others_answer(running)
     close(held)
@@ -131,7 +131,7 @@ def test_two_till_cookies_are_refused_in_one_header_or_in_two(running: Running, 
         [("Origin", till["origin"]), ("Cookie", f"{name}={secrets.token_hex(8)}"), ("Cookie", f"{name}={token}")]
     ] * 100
     held = running.hold(f"cantina.{DOMAIN}", "/till/sessions", one + two)
-    still, lines = answered(held)
+    still, lines = answered(held, most=0)
     assert still == 0 and codes(lines) == {"400": 200}, codes(lines)
     others_answer(running)
     close(held)

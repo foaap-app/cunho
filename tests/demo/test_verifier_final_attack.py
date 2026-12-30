@@ -80,18 +80,26 @@ class Running:
         return made
 
 
-def answered(held: list[socket.socket], wait: float = 0.5) -> tuple[int, list[bytes]]:
-    """How many of the held requests the server still keeps open, and the first line of each answer given."""
+def answered(held: list[socket.socket], wait: float = 0.5, most: int | None = None) -> tuple[int, list[bytes]]:
+    """How many of the held requests the server still keeps open, and the first line of each answer given. With
+    `most`, while more than that many are open it looks again, for 1.5 seconds in all: a busy machine answers late,
+    and a request that is held stays so for longer (UNVERIFIED_BODY_SECONDS)."""
+    until = time.monotonic() + 1.5
     time.sleep(wait)
-    still, lines = 0, []
-    for each in held:
-        each.setblocking(False)
-        try:
-            data = each.recv(4096)
-            lines.append(data.split(b"\r\n", 1)[0])
-        except BlockingIOError:
-            still += 1
-    return still, lines
+    lines: list[bytes] = []
+    while True:
+        still = []
+        for each in held:
+            each.setblocking(False)
+            try:
+                data = each.recv(4096)
+                lines.append(data.split(b"\r\n", 1)[0])
+            except BlockingIOError:
+                still.append(each)
+        if most is None or len(still) <= most or time.monotonic() >= until:
+            return len(still), lines
+        held = still
+        time.sleep(0.05)
 
 
 def close(held: list[socket.socket]) -> None:

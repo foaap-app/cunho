@@ -98,7 +98,11 @@ def test_a_stranger_s_post_arrives_whole_within_two_seconds(running: Running) ->
         first, took = answered(held)
         assert b" 408 " in first, (head, first)
         assert module.UNVERIFIED_BODY_SECONDS - 0.2 < took < module.UNVERIFIED_BODY_SECONDS + 0.8, (head, took)
-        assert gate_of(running.client.app).held == {}  # type: ignore[attr-defined]
+        gate = gate_of(running.client.app)  # type: ignore[attr-defined]
+        until = time.monotonic() + 5  # its places are freed once the answer has left, so a moment after it is read here
+        while gate.held and time.monotonic() < until:
+            time.sleep(0.01)
+        assert gate.held == {}, (head, gate.held)
 
 
 def test_the_verifier_s_limit_is_below_the_proxy_s_which_buffers_more_than_it_takes() -> None:

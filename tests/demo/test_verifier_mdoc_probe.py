@@ -16,7 +16,7 @@ import cunho_verifier.probe as probe
 from cunho.jose import b64u
 from tests.demo.test_verifier import Issued, issued  # noqa: F401 - issued is a fixture
 from tests.demo.test_verifier_applied import Node
-from tests.demo.test_verifier_pilot import node  # noqa: F401 - a fixture
+from tests.demo.test_verifier_pilot import a_healthy_node, node  # noqa: F401 - fixtures
 from tests.demo.test_verifier_probe import Probed, told
 from tests.engine.helpers import Pki
 

@@ -8,6 +8,7 @@ import io
 import json
 import os
 import signal
+import time
 from pathlib import Path
 from typing import Any
 
@@ -82,7 +83,7 @@ class Node:
         """What the offline script does with a certificate request: a certificate under the pilot root."""
         request = x509.load_pem_x509_csr(request_pem.encode())
         names = request.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
-        now = dt.datetime.now(dt.UTC)
+        now = dt.datetime.fromtimestamp(time.time(), dt.UTC)  # the tests' own clock, where they set one
         builder = (
             x509.CertificateBuilder()
             .subject_name(request.subject)

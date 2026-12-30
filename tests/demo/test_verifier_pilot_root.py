@@ -177,15 +177,16 @@ def test_a_party_certificate_lives_90_days_and_never_past_the_party_s_last_day(p
     # L6 of review 7: the day ends in Lisbon, as the project's other dates; one that ends within 24 hours is
     # refused (here 23:59:30 UTC in winter, the same instant in Lisbon, for a certificate of thirty seconds).
     lisbon = ZoneInfo("Europe/Lisbon")
-    winter = dt.datetime(2027, 1, 15, 23, 59, 30, tzinfo=dt.UTC)
+    year = now.year + 1  # always ahead of the root made here, whose life starts today
+    winter = dt.datetime(year, 1, 15, 23, 59, 30, tzinfo=dt.UTC)
     with pytest.raises(pilot_root.RootError, match="less than a day"):
-        pilot_root.sign(offline, request, PASSPHRASE, yes, winter, not_after=dt.date(2027, 1, 15))
-    summer = dt.datetime(2027, 6, 1, 12, 0, tzinfo=dt.UTC)
+        pilot_root.sign(offline, request, PASSPHRASE, yes, winter, not_after=dt.date(year, 1, 15))
+    summer = dt.datetime(year, 6, 1, 12, 0, tzinfo=dt.UTC)
     leaf = x509.load_pem_x509_certificate(
-        pilot_root.sign(offline, request, PASSPHRASE, yes, summer, not_after=dt.date(2027, 6, 30))
+        pilot_root.sign(offline, request, PASSPHRASE, yes, summer, not_after=dt.date(year, 6, 30))
     )
-    assert leaf.not_valid_after_utc == dt.datetime(2027, 7, 1, tzinfo=lisbon).astimezone(dt.UTC)
-    assert leaf.not_valid_after_utc == dt.datetime(2027, 6, 30, 23, 0, tzinfo=dt.UTC)
+    assert leaf.not_valid_after_utc == dt.datetime(year, 7, 1, tzinfo=lisbon).astimezone(dt.UTC)
+    assert leaf.not_valid_after_utc == dt.datetime(year, 6, 30, 23, 0, tzinfo=dt.UTC)
     # A hard limit: the contract promises a party's certificate lasts at most 90 days.
     assert lives(days=90) == dt.timedelta(days=90) and lives(days=1) == dt.timedelta(days=1)
     for more in (91, 396, 400):

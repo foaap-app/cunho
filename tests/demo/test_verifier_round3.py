@@ -78,11 +78,11 @@ def test_a_till_cookie_of_another_spelling_is_refused_before_anything_is_counted
     ]
     for spelling in spellings:
         held = running.hold(CANTINA, "/till/sessions", [[("Origin", till["origin"]), ("Cookie", spelling)]] * 40)
-        still, lines = answered(held)
+        still, lines = answered(held, most=0)
         close(held)
         assert still == 0 and codes(lines) == {"400": 40}, (spelling, codes(lines))
     plain = running.hold(CANTINA, "/till/sessions", [[("Origin", till["origin"]), ("Cookie", till["cookie"])]] * 40)
-    still, _ = answered(plain)
+    still, _ = answered(plain, most=module.IN_FLIGHT_TILL)
     close(plain)
     assert still <= module.IN_FLIGHT_TILL, still
     quoted = running.ask("POST", CANTINA, "/till/sessions", {"page": secrets.token_urlsafe(16)[:22]},
@@ -98,7 +98,7 @@ def test_an_authorization_header_of_another_form_is_refused_before_anything_is_c
     for value in (f"BEARER  {KEY}", f"Bearer\t{KEY}", f"Bearer {KEY}, Bearer x", f'Bearer "{KEY}"', "Basic eDp5",
                   "Bearer", f"Bearer {KEY}!"):  # fmt: skip
         held = running.hold(API, "/v1/parties/cantina/suspend", [[("Authorization", value)]] * 30)
-        still, lines = answered(held)
+        still, lines = answered(held, most=0)
         close(held)
         assert still == 0 and set(codes(lines)) <= {"400"}, (value, codes(lines))
     assert running.ask("GET", API, "/v1/parties/cantina/state", authorization=f"bearer {KEY}").status_code == 200
