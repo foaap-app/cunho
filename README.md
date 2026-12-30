@@ -1,8 +1,12 @@
 # cunho
 
+[![Latest release](https://img.shields.io/github/v/release/foaap-app/cunho?label=release&color=1f4fd8)](https://github.com/foaap-app/cunho/releases/latest)
+
 **The production credential issuer and verifier for the EU Digital Identity Wallet.**
 
-From 24 December 2026 every EU Member State must offer its citizens a European Digital Identity Wallet, and every
+[![cunho's demo issuer beside two screens of FOAAP Wallet: the credentials it holds, and what was added and shared](docs/images/cunho-demo.png)](https://demo.foaap.app)
+
+Since 24 December 2026 every EU Member State must offer its citizens a European Digital Identity Wallet, and every
 organisation that puts credentials into those wallets must speak the same protocols, prove which wallet it is talking
 to, and keep each credential revocable for as long as it lives (Regulation (EU) 2024/1183 and its implementing acts).
 

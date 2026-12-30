@@ -1,7 +1,7 @@
 [project]
 name = "cunho"
 version = "0.4.0"
-description = "Open-source credential issuer for the EU Digital Identity Wallet"
+description = "Open-source credential issuer and verifier for the EU Digital Identity Wallet"
 license = "AGPL-3.0-only"
 requires-python = ">=3.12"
 dependencies = [
