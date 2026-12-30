@@ -224,7 +224,7 @@ def test_n_h1_anchor_orders_appends_from_several_workers(tmp_path: Path) -> None
 def test_n_h1_production_needs_an_anchor(pki: Pki, tmp_path: Path) -> None:
     kwargs = production_kwargs(pki, tmp_path)
     with pytest.raises(ConfigError, match="audit_anchor_path"):
-        Settings(**{**kwargs, "audit_anchor_path": None})
+        Settings(**production_kwargs(pki, tmp_path, audit_anchor_path=None))
     with pytest.raises(ConfigError, match="its own file"):
         Settings(**{**kwargs, "audit_anchor_path": kwargs["store_path"]})
 

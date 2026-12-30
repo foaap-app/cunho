@@ -774,7 +774,7 @@ def test_n3_m4_crl_files_are_checked_at_startup(pki: Pki, tmp_path: Path, caplog
     )
     # M3: production takes revocation from CRL distribution points and OCSP under the list of wallet providers, and
     # the operator's CRL file is pooled in when there is one, so production no longer needs it.
-    assert Settings(**{**production_kwargs(pki, tmp_path), "wallet_provider_crls": None}).production
+    assert Settings(**production_kwargs(pki, tmp_path, wallet_provider_crls=None)).production
     with caplog.at_level(logging.WARNING, logger="cunho"):
         Issuer(Settings(**settings_kwargs(pki)), store=MemoryStore())
     assert "nor CUNHO_WALLET_PROVIDER_CRLS is set" in caplog.text

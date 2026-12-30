@@ -679,6 +679,7 @@ class Statuses:
         fetch_vc: Callable[[str], str | None] | None = None,
     ) -> None:
         self.store = store
+        self._wanted = wanted
         # Every issuer entry the node holds, every party: a list's signer that one of them takes as its credentials'
         # signer signs no list of any (_signs_cards). None: the entries whose lists are wanted.
         self._everyone = everyone or (lambda: [want.entry for want in self._wanted().values()])
@@ -688,7 +689,6 @@ class Statuses:
         self._fetch_cwt = fetch_cwt or (lambda uri: None)
         # A W3C status list credential is fetched as text (Accept: application/vc+jwt); none: such lists are not had.
         self._fetch_vc = fetch_vc or (lambda uri: None)
-        self._wanted = wanted
         # What is known of the revocation of a list signer's certificates (crl.py): a token whose signer is revoked
         # is not taken, and a copy is used only while its signer is known not to be revoked.
         self._chains = chains

@@ -308,7 +308,7 @@ def test_settings_refuse_unsafe_values(pki: Pki) -> None:
     for change in unsafe:
         with pytest.raises(ConfigError):
             Settings(**{**base, **change})
-    assert Settings(**{**base, "profile": Profile.EAA_PROVIDER, "signer_certificate_url": None})
+    assert Settings(**settings_kwargs(pki, profile=Profile.EAA_PROVIDER, signer_certificate_url=None))
     with pytest.raises(ConfigError):
         Settings(**{**base, "issuer_url": "http://localhost:8000", "production": True})
 

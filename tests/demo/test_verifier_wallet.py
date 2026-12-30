@@ -88,8 +88,9 @@ def test_the_wallet_answers_only_who_the_request_proves(
     assert asked.leaf is not None and asked.enc == "A128GCM" and asked.query == "card"
 
     def refused(said: str, token: str = token, client_id: str = client_id, **more: Any) -> None:
+        options: dict[str, Any] = {"now": now, **more}
         with pytest.raises(wallet.WalletError, match=said):
-            wallet.read_request(token, client_id, **({"now": now} | more))
+            wallet.read_request(token, client_id, **options)
 
     refused("does not chain", roots=[pki.wallet_ca])
     refused("another client identifier", client_id="x509_hash:" + "A" * 43)

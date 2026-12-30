@@ -701,7 +701,7 @@ def cmd_till_confirm(node: Node, till_id: str, digits: str, out: TextIO) -> None
         store.put("enrol", till_id, dict(row) | {"wrong": wrong}, max(float(row["until"]) - time.time(), 1))
         raise CommandError(f"that is not the code the device shows ({sets.WRONG_CODES - wrong} more tries)")
     till = {"id": till_id, "party": row["party"], "query": row["query"], "label": row["label"]}
-    new = dict(old) | {
+    new: dict[str, Any] = dict(old) | {
         "generation": int(old["generation"]) + 1,
         "tills": [*old["tills"], till | {"token_sha256": row["token"]}],
     }
@@ -722,7 +722,7 @@ def cmd_till_revoke(node: Node, till_id: str, out: TextIO) -> None:
     kept = [till for till in old["tills"] if till.get("id") != till_id]
     if len(kept) == len(old["tills"]):
         raise CommandError("the applied set has no such till")
-    new = dict(old) | {"generation": int(old["generation"]) + 1, "tills": kept}
+    new: dict[str, Any] = dict(old) | {"generation": int(old["generation"]) + 1, "tills": kept}
     sets.write_set(node.data, sets.sign(new, node.custody.master()[1]))
     line = f"till revoke: {till_id}; generation {new['generation']}"
     done(node, out, line, [f"- till {till_id}"], new["generation"])
@@ -845,7 +845,7 @@ def cmd_till_revoke_again(
         print(f"no till of the applied set was revoked before ({len(revoked)} revocations read)", file=out)
         return
     kept = [till for till in old["tills"] if till.get("id") not in revoked]
-    new = dict(old) | {"generation": floor + 1, "tills": kept}
+    new: dict[str, Any] = dict(old) | {"generation": floor + 1, "tills": kept}
     sets.write_set(node.data, sets.sign(new, node.custody.master()[1]))
     line = f"till revoke-again: {', '.join(again) or 'none'}; generation {new['generation']}"
     done(node, out, line, [f"- till {till_id} (revoked before)" for till_id in again], new["generation"])
