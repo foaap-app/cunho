@@ -33,7 +33,7 @@ specification or standard it comes from, and to the test that proves it.
 | **Rules** | 416 requirements from EU law, the Architecture and Reference Framework, HAIP, OpenID4VCI and the IETF drafts, each with its source, its strength, the component that enforces it, and its test (`binder/`). |
 | **Security** | A line-by-line security review of the engine, the demo and the live service in November 2026: no critical finding; all three high findings fixed. In December 2026 the issuer and the verifier were attacked again beside four national set-ups: four gaps found and fixed, and three further rounds found none. |
 | **Verifier** | Reads SD-JWT VC, ISO/IEC 18013-5 mdoc and W3C credentials as JWT. Five rounds of attacks on its cryptography, its service and its hosts, each fixed until nothing above low was left. Installed three times from zero on fresh servers, by its own guide. Reads the credentials of walt.id's issuer as they are issued. One request takes the PID as an SD-JWT VC or as an mdoc, whichever the wallet holds, from every country's issuer a party lists, and says which country's issuer signed; the countries' issuers are written once for all parties, and a party's backend is told when a verdict is in. |
-| **Live** | [issuer.foaap.app](https://issuer.foaap.app) issues a PID and a course certificate to real wallets. |
+| **Live** | [demo.foaap.app](https://demo.foaap.app) issues a PID and a course certificate to real wallets, from the issuer at `issuer.foaap.app` ([PID metadata](https://issuer.foaap.app/.well-known/openid-credential-issuer/pid), [course metadata](https://issuer.foaap.app/.well-known/openid-credential-issuer/course)). |
 
 ## What it does
 
